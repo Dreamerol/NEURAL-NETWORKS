@@ -522,7 +522,7 @@ Mihaela Koseva (Михаела Косева) • Sofia University • SMG (СМ�
 
 <div align="center">
 
-<a href="https://github.com/Dreamerol/AI-STUDIO" target="_blank">
+<a href="https://github.com/Dreamerol/SNN-NEURAL-ACTIVITY" target="_blank">
 
 
 <img
