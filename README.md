@@ -337,6 +337,8 @@ It is a process that unfolds.
 
 
 
+[![Check that the networks learn](https://github.com/Dreamerol/NEURAL-NETWORKS/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/Dreamerol/NEURAL-NETWORKS/actions/workflows/check.yml)
+
 ## 📌 Key Tasks
 
 ### 📈 Neural Network Design with TensorFlow
@@ -396,7 +398,7 @@ This model predicts the value of sin(x) using a neural network trained on sample
 ```bash
 git clone https://github.com/Dreamerol/NEURAL-NETWORKS.git
 cd NEURAL-NETWORKS
-pip install numpy scipy matplotlib tensorflow
+pip install -r requirements.txt
 python Convolutional_neural_network.py
 ```
 

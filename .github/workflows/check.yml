@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install the libraries
-        run: pip install numpy scipy matplotlib tensorflow-cpu
+        run: pip install -r requirements.txt
       - name: Check the networks written with NumPy
         run: python tests/test_networks.py
       - name: Run the tutorial
