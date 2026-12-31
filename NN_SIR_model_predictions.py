@@ -36,12 +36,9 @@ for i in range(100):
     nn_input[row] = xt[i][h]
     nn_output[row] = xt[i][h+1]
 
-#so to compare current state with the previous one we map [S0,I0,R0] -> [S1,I1,R1]
-#that's why nninput begins from h and the output from h+1 - so we calculated the next derivatives and compare them with the previous ones
+#so to predict the next state from the current one we map [S0,I0,R0] -> [S1,I1,R1]
+#that's why nninput begins from h and the output from h+1 - so each output is the state after one time step
 
-print(nn_input)
-print(nn_output)  
-print(xt)
 
 
 net = tf.keras.models.Sequential([
@@ -58,22 +55,28 @@ history = net.fit(nn_input, nn_output, epochs=100)
 step = x0[0].reshape(1,3)
 trajectories = []
 
-#calculating the predictions
+#calculating the predictions - each predicted state is the input for the next one
 for i in range(400):
-  step = net.predict(step)
+  step = net.predict(step, verbose=0)
   trajectories.append(step[0])
 
 trajectories = np.array(trajectories)
+real = xt[0][1:401] #the solution of the equations for the same start
+print("Largest difference:", np.max(np.abs(trajectories - real)))
 
 #visualizing the trajectories
 
 fig = plt.figure()
-ax = fig.add_subplot(111, projection='3d')  # FIX: add_subplot instead of sub_plot
+ax = fig.add_subplot(111, projection='3d')
 ax.plot(
     trajectories[:,0], #take all rows /:/ where column 0
     trajectories[:,1],
-    trajectories[:,2]
+    trajectories[:,2],
+    label='prediction'
 )
+ax.plot(real[:,0], real[:,1], real[:,2], label='solution of the equations')
+ax.legend()
 ax.set_xlabel('S')
 ax.set_ylabel('I')
 ax.set_zlabel('R')
+plt.show()

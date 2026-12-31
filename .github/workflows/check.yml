@@ -1,0 +1,26 @@
+name: Check that the networks learn
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install the libraries
+        run: pip install numpy scipy matplotlib tensorflow-cpu
+      - name: Check the networks written with NumPy
+        run: python tests/test_networks.py
+      - name: Run the tutorial
+        run: python NN_from_scratch_tutorial.py
+      - name: Check the files with TensorFlow and SciPy
+        run: python tests/test_tensorflow.py

@@ -8,27 +8,21 @@ def binary_to_decimal(bin_list):
     return sum
     
     
-print(binary_to_decimal([0,1,0]))
-
 def dataset(num):
     bin_len = 6
     X = np.zeros([num, bin_len])
     Y = np.zeros(num)
     
     for i in range(num):
-        X[i] = np.array([random.randint(0, 1) for _ in range(bin_len)])  # FIX: bin_len instead of num
+        X[i] = np.array([random.randint(0, 1) for _ in range(bin_len)])
         Y[i] = binary_to_decimal(X[i])
-    return X, Y  # FIX: return moved outside the loop
+    return X, Y
 
-X_train, Y_train = dataset(6)
-X_test, Y_test = dataset(5)
-print(X_train)
-print(Y_train)
-no_samples = 5
 '''
 RNN formula for computation
 sk = xk.W_zero + sk-1.W_one
-keeps the previos state
+keeps the previous state
+the decimal value of a binary number is computed with W_zero = 1 and W_one = 2
 '''
 class RNN:
     def __init__(self):
@@ -38,17 +32,17 @@ class RNN:
         
         '''
         backpropagation
-        eta_p - increase step
-        eta_n - decrease step
+        eta_p - the step grows while the sign of the gradient is the same
+        eta_n - the step gets smaller when the sign changes, because we have jumped over the minimum
         '''
-        self.eta_p = 0.005
-        self.eta_n = 0.6
+        self.eta_p = 1.2
+        self.eta_n = 0.5
         
     def state(self, xk,sk):
         '''
-        xk - previous state
-        sk - current state
-        we compute the next state based on the previous and current one
+        xk - the current input
+        sk - the previous state
+        we compute the next state based on both
         '''
         return xk*self.W[0] + sk*self.W[1]
         
@@ -67,7 +61,7 @@ class RNN:
         return S
         
     def output_gradient(self, guess, real):
-        return 2 * (guess - real)/no_samples
+        return 2 * (guess - real)/len(real)
         
     def backward_gradient(self, X,S, grad_out):
         grad_over_time = np.zeros((X.shape[0], X.shape[1]+1))
@@ -118,7 +112,11 @@ class RNN:
     we update each weight based on the previous signs and weight deltas
     '''
     
-rnn = RNN()
-rnn.train(X_train, Y_train, 500)
-print("Weight: \t", rnn.W)           # FIX: Python 3 print()
-print("Predicted: \t", rnn.forward_states(X_test)[:, -1])  # FIX: Python 3 print()
+if __name__ == '__main__':
+    X_train, Y_train = dataset(30)
+    X_test, Y_test = dataset(5)
+    rnn = RNN()
+    rnn.train(X_train, Y_train, 1500)
+    print("Weight: \t", np.array(rnn.W))
+    print("Predicted: \t", rnn.forward_states(X_test)[:, -1])
+    print("Real: \t\t", Y_test)

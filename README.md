@@ -360,8 +360,15 @@ This model predicts the value of sin(x) using a neural network trained on sample
 
 - Implemented manual backpropagation by calculating derivatives and applying gradient descent.
 - Explored different neural network architectures and input formats across multiple tasks.
-- Used activation functions such as **identity** and **sigmoid**.
-- Optimized weights to minimize error using **Mean Squared Error (MSE)**.
+- Used activation functions such as **identity**, **sigmoid**, **tanh** and **ReLU**.
+- Optimized weights to minimize error using **Mean Squared Error (MSE)** and **cross-entropy**.
+
+#### 🟣 Networks Written with NumPy
+
+- **Dense Network:** [Neural Network from Scratch](https://github.com/Dreamerol/NEURAL-NETWORKS/blob/main/Neural_Network_from_scratch.py) – backpropagation with gradient descent, and a second version with softmax and Adam for more than two classes.
+- **Recurrent Network (RNN):** [RNN from Scratch](https://github.com/Dreamerol/NEURAL-NETWORKS/blob/main/RNN_from_scratch.py) – learns to turn binary numbers into decimal ones, trained with Rprop.
+- **Convolutional Network (CNN):** [Convolutional Neural Network](https://github.com/Dreamerol/NEURAL-NETWORKS/blob/main/Convolutional_neural_network.py) – convolution, pooling and softmax; tells horizontal from vertical lines in small images.
+- **Step-by-Step Tutorial:** [Neural Network Tutorial](https://github.com/Dreamerol/NEURAL-NETWORKS/blob/main/NN_from_scratch_tutorial.py) – from one neuron to softmax and cross-entropy.
 
 ---
 
@@ -379,9 +386,33 @@ This model predicts the value of sin(x) using a neural network trained on sample
 
 ## 🛠️ Tech Stack / Инструменти
 
-🐍 Python | 🔢 NumPy | 📊 Pandas | 📈 Matplotlib/Seaborn  
-🤖 TensorFlow/Keras | 🧩 Scikit-learn | 🗄️ SQL/Oracle | 🌐 Git/GitHub  
-📓 Jupyter Notebook | 💻 VS Code/PyCharm
+🐍 Python | 🔢 NumPy | 🧮 SciPy | 📈 Matplotlib  
+🤖 TensorFlow/Keras | 🌐 Git/GitHub
+
+---
+
+## ▶️ Running the Project
+
+```bash
+git clone https://github.com/Dreamerol/NEURAL-NETWORKS.git
+cd NEURAL-NETWORKS
+pip install numpy scipy matplotlib tensorflow
+python Convolutional_neural_network.py
+```
+
+Each file runs on its own. The networks written with NumPy do not need TensorFlow.
+
+### ✅ Automatic Checks
+
+GitHub runs these checks after every push:
+
+```bash
+python tests/test_networks.py
+python tests/test_tensorflow.py
+```
+
+- The first one compares the derivatives in the code with numeric ones and checks that the networks learn.
+- The second one runs the files with TensorFlow and SciPy.
 
 ---
 
@@ -410,8 +441,8 @@ Each section teaches **concepts, problem-solving, and visualization**, making ab
 ### 4️⃣ Math Modelling & SIR Predictions
 
 - Applied NNs to **dynamic systems**: predicting interactions among infected, recovered, and susceptible populations.
-- Learned to **map current values to previous ones**, enabling **time-based predictions**.
-- Plotted **SIR trajectory** to visualize epidemic evolution.
+- Trained the network to **map the current state to the next one**, enabling **time-based predictions**.
+- Plotted the predicted **SIR trajectory** next to the solution of the equations.
 
 `📊 SIR Modeller` `🌡️ Epidemic Predictor` `📈 Data Visualizer`
 
