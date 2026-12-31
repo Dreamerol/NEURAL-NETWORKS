@@ -27,5 +27,9 @@ model.compile(optimizer='adam',
 model.fit(x_training_points, y_output_training_points,epochs=100)
 predictions = model.predict(x_test_points)
 
-plt.plot(x_test_points, predictions)
-plt.plot(x_test_points, f(x_test_points))
+print("Largest difference:", np.max(np.abs(predictions[:, 0] - y_output_test_points)))
+
+plt.plot(x_test_points, predictions, label='prediction')
+plt.plot(x_test_points, f(x_test_points), label='sin(x)')
+plt.legend()
+plt.show()

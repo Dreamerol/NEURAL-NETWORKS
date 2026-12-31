@@ -1,6 +1,5 @@
 import numpy as np
-# FIX: removed bogus 'from fontTools.varLib.avar.plan import WEIGHTS' — wrong library, unrelated to this task
-
+from scipy.optimize import minimize
 
 def sigmoid(x):
   return 1/(1+np.exp(-x))
@@ -17,7 +16,6 @@ s = 2 # number of vectors
 
 def NN(X, W1, W2):
   hidden_layer_output = tanh(np.dot(W1, X))
-  print(hidden_layer_output)
   output = tanh(np.dot(W2, hidden_layer_output))
   return output
 
@@ -33,13 +31,13 @@ Weights = np.random.rand(size_weights_one + size_weights_two)
 print(NN(x_vector, weights_one, weights_two))
 
 
-def Loss(W, X_input, Y_output):  # FIX: swapped argument order to match args= call below
+def Loss(W, X_input, Y_output):
   sum = 0
   W1 = W[:size_weights_one].reshape(n, m)
   W2 = W[size_weights_one:].reshape(1, n)
   for i in range(s):
     sum += (Y_output[i] - NN(X_input[i].T, W1, W2)) ** 2
-  return sum/(m*n)
+  return (sum/s).item() #the mean squared error as one number
 
 def f(x):
   return np.sin(x)
@@ -47,20 +45,16 @@ def f(x):
 #!!!!!!!!!!!!!!!!!always TRANPOSE THE MATRIX!!!!!!!!! ;(
 X_input = np.array([[2], [4]])
 y_output = np.array([f(X_input[i]) for i in range(s)])
-from scipy.optimize import minimize
-print(minimize(Loss, Weights, args=(X_input, y_output), method='L-BFGS-B'))  # FIX: args order matches Loss(W, X_input, Y_output)
+print(minimize(Loss, Weights, args=(X_input, y_output), method='L-BFGS-B'))
 
-
-# print(X_input)
-# for i in range(s-1):
-# print(X_input[i])
 
 #FINAL WEIGHTS
-result = minimize(Loss, Weights, args=(X_input, y_output), method='BFGS').x  # FIX: args order
+result = minimize(Loss, Weights, args=(X_input, y_output), method='BFGS').x
 W1_final = result[:size_weights_one].reshape(n, m)
 W2_final = result[size_weights_one:].reshape(1, n)
 
 print(W1_final, W2_final)
 
-x_example = [0.5]
-print(NN(x_example, W1_final, W2_final))
+#now the network should give sin(2) and sin(4)
+for i in range(s):
+  print(X_input[i], NN(X_input[i], W1_final, W2_final), y_output[i])

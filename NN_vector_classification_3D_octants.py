@@ -49,7 +49,10 @@ model.compile(optimizer='adam',
 model.fit(X_better,output_training_better,epochs=100)
 predictions = model.predict(test_data_better)
 
+correct = 0
 for pred, real in zip(predictions, output_testing_better):
   idx = np.argmax(pred)
   if real[idx] == 1:
-    print('accurate\n')
+    correct += 1
+
+print('Accuracy:', correct/len(output_testing_better))

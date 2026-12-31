@@ -2,12 +2,14 @@ import tensorflow as tf
 import numpy as np
 #model to predict the vector in which quadrant is
 X = np.array([[1, 2], [1, 5], [-2,3], [-3, 2], [4, -5], [5, -12], [-6, -3], [-7, 10], [8, -4], [2, -9]])
-y = np.array([[1], [1], [2], [2], [4], [4], [3], [2], [4], [4]])
 
 x_cords = np.linspace(-10, 10, 10)
 y_cords = np.linspace(-10, 10, 10)
 points = [[float(x),float(y)] for x in x_cords for y in y_cords]
-print(points)
+
+#we mix the points, otherwise the training half has only the points on the left side
+rng = np.random.default_rng(0)
+rng.shuffle(points)
 
 training_points = np.array(points[:len(points)//2])
 testing_points = np.array(points[len(points)//2:len(points)])
@@ -24,7 +26,9 @@ def giveQuadrant(point):
 
 output_training = np.array([giveQuadrant(x) for x in training_points])
 output_testing = np.array([giveQuadrant(x) for x in testing_points])
-print(output_training)
+
+#the same small set as above, with one column for each quadrant
+y = np.array([giveQuadrant(x) for x in X])
 
 model = tf.keras.Sequential([
     tf.keras.layers.Dense(8, activation='relu', input_shape=(2,)),
@@ -34,7 +38,7 @@ model = tf.keras.Sequential([
 
 model.compile(
     optimizer='adam',
-    loss='CategoricalCrossentropy',
+    loss='categorical_crossentropy',
     metrics=['accuracy']
 )
 
@@ -50,14 +54,18 @@ for num, pred,out in zip(test_data, predictions, output_data):
   if np.argmax(pred) + 1 == out:
     print("correct\n")
   else:
-    print("correct\n")
+    print("incorrect\n")
 
-model.fit(training_points, output_training, epochs=100, verbose=0)
+model.fit(training_points, output_training, epochs=300, verbose=0)
 predictionsMorePoints = model.predict(testing_points)
 
+correct = 0
 for pred, real in zip(predictionsMorePoints, output_testing):
   print(pred, real)
   if real[np.argmax(pred)] == 1:
+    correct += 1
     print("correct\n")
   else:
     print("incorrect\n")
+
+print("Accuracy:", correct/len(output_testing))

@@ -1,4 +1,3 @@
-
 #task 3
 import numpy as np
 
@@ -19,12 +18,10 @@ def sigmoid_derivative(x):
 for i in range(101):
   y3[i] = [sigmoid(1/10*x3[i, 0]-1/5*x3[i, 1]-1), sigmoid(1/3*x3[i, 0]+1/4*x3[i, 1]+3)]
 
-w11 = 1
-w12 = 2
-w21 = 2
-w22 = 3
-
-# print(y3[0][0])
+w11 = 0.1
+w12 = 0.1
+w21 = 0.1
+w22 = 0.1
 
 #IMPORTANT FORMULA -> when we have two outputs values we yi1 and yi2 the formula is:
 #(1/2N)*[sum(yi1 - yi1_precited)^2 +sum(yi2-yi2_predicted)^2
@@ -55,12 +52,13 @@ def derivative_w12(x_values, y_values):
 
   return -(1 / N) * suma
 
+#w21 and w22 change only the second output, so here we compare with yi2
 #analogically (1/2N)*2(yi-delta(w21.x1+w22.x2)).delta'(w21.x1 + w22.x2).x1 cause the derivative of the f(x1, x2) by w21 is x1
 def derivative_w21(x_values, y_values):
   suma = 0
   N = len(y_values)
   for i in range(N):
-    suma += (y_values[i][0] - sigmoid(w21 * x_values[i][0] + w22 * x_values[i][1])) * sigmoid_derivative(w21 * x_values[i][0] + w22 * x_values[i][1]) * x_values[i][0]  # FIX: w21 instead of literal 21
+    suma += (y_values[i][1] - sigmoid(w21 * x_values[i][0] + w22 * x_values[i][1])) * sigmoid_derivative(w21 * x_values[i][0] + w22 * x_values[i][1]) * x_values[i][0]
 
   return -(1 / N) * suma
 
@@ -69,16 +67,21 @@ def derivative_w22(x_values, y_values):
   suma = 0
   N = len(y_values)
   for i in range(N):
-    suma += (y_values[i][0] - sigmoid(w21 * x_values[i][0] + w22 * x_values[i][1])) * sigmoid_derivative(w21 * x_values[i][0] + w22 * x_values[i][1]) * x_values[i][1]
+    suma += (y_values[i][1] - sigmoid(w21 * x_values[i][0] + w22 * x_values[i][1])) * sigmoid_derivative(w21 * x_values[i][0] + w22 * x_values[i][1]) * x_values[i][1]
 
   return -(1 / N) * suma
 
-for i in range(1000):
-  print(MSE_LOSS(x3,y3))
-  learning_rate = 0.01
-  w11 -= learning_rate*derivative_w11(x3,y3)
-  w12 -= learning_rate * derivative_w12(x3, y3)
-  w21 -= learning_rate * derivative_w21(x3, y3)
-  w22 -= learning_rate *derivative_w22(x3, y3)
-#finding the weights/parameters with the least loss error
-print(w11,w12,w21,w22)
+learning_rate = 0.01
+if __name__ == '__main__':
+  for i in range(1001):
+    if i % 100 == 0:
+      print(i, MSE_LOSS(x3, y3))
+    d11, d12 = derivative_w11(x3, y3), derivative_w12(x3, y3)
+    d21, d22 = derivative_w21(x3, y3), derivative_w22(x3, y3)
+    w11 -= learning_rate*d11
+    w12 -= learning_rate*d12
+    w21 -= learning_rate*d21
+    w22 -= learning_rate*d22
+  #finding the weights/parameters with the least loss error
+  #the target values also use -1 and +3 and our network has no bias, so the loss gets smaller, but not zero
+  print(w11,w12,w21,w22)

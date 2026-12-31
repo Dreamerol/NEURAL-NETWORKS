@@ -1,0 +1,5 @@
+# TensorFlow 2.22 does not start with NumPy 2.6
+numpy<2.6
+scipy
+matplotlib
+tensorflow

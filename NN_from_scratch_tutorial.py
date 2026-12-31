@@ -1,5 +1,3 @@
-import tensorflow as tf
-
 #Neural networks calculation the weights of the inputs for each layer,coded in the most simpler way
 inputs = [1,2,3,2.5]
 weights = [0.2,0.8,-0.5,1.0]
@@ -56,7 +54,7 @@ weights_second_layer = [[0.4,0.33,-0.5],
            [-0.6,0.5,0.66]]
 biases_second_layer = [-1,2,-0.5]
 
-output = [np.dot(weights_first_layer[i], inputs) + biases_first_layer[i] for i in range(len(biases_first_layer))]  # FIX: biases_first_layer instead of biases
+output = [np.dot(weights_first_layer[i], inputs) + biases_first_layer[i] for i in range(len(biases_first_layer))]
 
 output_first_layer = np.dot(sample_inputs, np.array(weights_first_layer).T) + biases_first_layer
 output_second_layer = np.dot(output_first_layer, np.array(weights_second_layer).T) + biases_second_layer
@@ -135,7 +133,7 @@ class Activation_Softmax_function:
         exp_values = np.exp(input - np.max(input, axis=1,keepdims=True))
         #axis one means get the max element from the current row and keepdims we want the result to be in the same dimension
         self.probabilities = exp_values / np.sum(exp_values, axis=1,keepdims=True)
-        #we try to sum each column
+        #axis one means that we sum each row, so the probabilities of each sample give one
 
 activation2 = Activation_Softmax_function()
 activation2.forward(layer2.output)
@@ -175,14 +173,14 @@ class Loss_CategoricalCrossEntropy(Loss):
         if len(y_true.shape) == 1:
             correct_confidences = y_pred_clipped[range(samples), y_true]
         elif len(y_true.shape) == 2:
-            correct_confidences = np.sum(y_true * y_pred_clipped, axis=1)  # FIX: y_true * y_pred_clipped (not y_pred * y_pred_clipped)
+            correct_confidences = np.sum(y_true * y_pred_clipped, axis=1)
         negative_log_likelihoods = -np.log(correct_confidences)
         return negative_log_likelihoods
 
 y = np.array([[0,1], [1,0], [0,1]])
 loss_function = Loss_CategoricalCrossEntropy()
-print(layer2.output)
-loss = loss_function.calculate(layer2.output, y)
+#the loss needs probabilities, so we use the output of the softmax
+loss = loss_function.calculate(activation2.probabilities, y)
 
 print(loss)
 
@@ -202,7 +200,7 @@ best_dense1_biases = dense1.biases.copy()
 best_dense2_weights = dense2.weights.copy()
 best_dense2_biases = dense2.biases.copy()
 
-for iter in range(100000):
+for iter in range(10000):
     dense1.weights += 0.05*np.random.randn(2,3)
     dense1.biases += 0.05*np.random.randn(1,3)
     dense2.weights += 0.05*np.random.randn(3,3)
@@ -214,9 +212,8 @@ for iter in range(100000):
     activation2.forward(dense2.output)
     loss = loss_function.calculate(activation2.probabilities, y)
     predictions = np.argmax(activation2.probabilities, axis=1)
-    accuracy = np.mean(predictions==y)
-    #it compares each element to the els in the other list and based on the matching pairs
-    #we calculate the accuracy -> [0 0 1] and [0 1 1] ->0=0,1 not=0... accuracy 66 percents
+    accuracy = np.mean(predictions == np.argmax(y, axis=1))
+    #y is one-hot -> [0 0 1], so we take the index of the right class and compare it with the predicted one
     
     if loss < lowest_loss:
         print("New value, iteration: ", iter, 'loss: ', loss, 'acc:', accuracy)
